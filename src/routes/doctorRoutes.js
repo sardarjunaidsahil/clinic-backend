@@ -1,0 +1,12 @@
+const r = require("express").Router();
+const c = require("../controllers/doctorController");
+const { protect } = require("../middleware/authMiddleware");
+const { adminOnly } = require("../middleware/adminMiddleware");
+const upload = require("../middleware/uploadMiddleware");
+r.get("/", c.getDoctors);
+r.get("/:id", c.getDoctorById);
+r.post("/", protect, adminOnly, upload.single("photo"), c.addDoctor);
+r.put("/:id", protect, adminOnly, upload.single("photo"), c.updateDoctor);
+r.put("/:id/schedule", protect, adminOnly, c.setSchedule);
+r.delete("/:id", protect, adminOnly, c.deleteDoctor);
+module.exports = r;
