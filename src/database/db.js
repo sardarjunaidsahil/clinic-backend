@@ -1,9 +1,10 @@
 const { Pool } = require("pg");
 const logger = require("../utils/logger");
 
+const useSsl = process.env.DB_SSL === "true";
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
   max: 3,
   idleTimeoutMillis: 60000,
   connectionTimeoutMillis: 15000,

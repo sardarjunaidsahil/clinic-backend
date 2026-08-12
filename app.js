@@ -5,17 +5,44 @@ const morgan  = require('morgan')
 
 const app = express()
 
-// CORS - allow frontend
-app.use(cors({
+const corsOptions = {
   origin: [
     'http://localhost:5173',
+    'http://localhost:5174',
     'http://localhost:3000',
     process.env.FRONTEND_URL,
   ].filter(Boolean),
   credentials: true,
   methods: ['GET','POST','PUT','DELETE','PATCH','OPTIONS'],
   allowedHeaders: ['Content-Type','Authorization'],
-}))
+  optionsSuccessStatus: 204,
+}
+
+// CORS - allow frontend and preflight handling
+app.use(cors(corsOptions))
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin
+  const allowed = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:3000',
+    process.env.FRONTEND_URL,
+  ].filter(Boolean)
+
+  if (origin && allowed.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin)
+    res.header('Access-Control-Allow-Credentials', 'true')
+    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,PATCH,OPTIONS')
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Authorization')
+  }
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204)
+  }
+
+  next()
+})
 
 app.use(helmet({ crossOriginResourcePolicy: false }))
 app.use(morgan('dev'))
